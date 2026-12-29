@@ -98,7 +98,8 @@ class CatalogSeedIntegrationTest extends IntegrationTest {
         // desde E2-24, que cambió su escala.
         for (Exercise exercise : exercises.findAll()) {
             List<ExerciseLevel> exerciseLevels = levels.findByIdExerciseIdOrderByIdLevel(exercise.getId());
-            if (NEW_GAMES.contains(exercise.getCode()) || exercise.getCode().equals("N_BACK")) {
+            if (NEW_GAMES.contains(exercise.getCode()) || exercise.getCode().equals("N_BACK")
+                    || exercise.getCode().equals("REVERSE_SEQUENCE")) {
                 assertThat(exerciseLevels).isEmpty();
                 assertThat(curves.findByExerciseIdAndAudience(exercise.getId(), "GENERAL")).as(exercise.getCode()).isPresent();
                 continue;
@@ -114,10 +115,10 @@ class CatalogSeedIntegrationTest extends IntegrationTest {
 
     @Test
     void laDificultadCreceConElNivel() {
-        Exercise reverse = exercises.findByCode("REVERSE_SEQUENCE").orElseThrow();
-        List<ExerciseLevel> exerciseLevels = levels.findByIdExerciseIdOrderByIdLevel(reverse.getId());
-        assertThat(exerciseLevels.get(0).getParams()).containsEntry("sequenceLength", 3);
-        assertThat(exerciseLevels.get(9).getParams()).containsEntry("sequenceLength", 12);
+        Exercise grid = exercises.findByCode("SPATIAL_GRID").orElseThrow();
+        List<ExerciseLevel> exerciseLevels = levels.findByIdExerciseIdOrderByIdLevel(grid.getId());
+        assertThat(((Number) exerciseLevels.get(9).getParams().get("cellsToRemember")).intValue())
+                .isGreaterThan(((Number) exerciseLevels.get(0).getParams().get("cellsToRemember")).intValue());
     }
 
     @Test
@@ -144,9 +145,9 @@ class CatalogSeedIntegrationTest extends IntegrationTest {
 
         LevelDefinition level11 = catalogService.level(reverse.getId(), 11);
         LevelDefinition level60 = catalogService.level(reverse.getId(), 60);
-        assertThat(level11.params()).containsEntry("sequenceLength", 13);
-        // Al llegar a los límites de la curva, los parámetros quedan acotados.
-        assertThat(level60.params()).containsEntry("sequenceLength", 14).containsEntry("itemDisplayMs", 400);
+        assertThat(level11.params()).containsEntry("sequenceLength", 6);
+        // Al llegar a los límites de la curva, los parámetros quedan acotados (E2-27).
+        assertThat(level60.params()).containsEntry("sequenceLength", 10).containsEntry("itemDisplayMs", 450);
         assertThat(catalogService.level(oddOneOut.getId(), 60).targetResponseMs()).isEqualTo(1000);
     }
 
