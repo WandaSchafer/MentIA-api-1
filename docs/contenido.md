@@ -202,7 +202,7 @@ Acordados con el front el 15/12/2026. Se desbloquean en el nivel 6 de su área y
 
 ## Juegos de reacción (E2-25)
 
-Los dos son de Atención y solo para el usuario común (`exercises.audience = 'GENERAL'`): el supervisado no los ve en la biblioteca, las sesiones ni la evaluación. Con `audience` nulo, un juego es para todos. Se cargan apagados (`V40`) y se encienden cuando el front tiene las dos mecánicas.
+Los dos son de Atención y solo para el usuario común (`exercises.audience = 'GENERAL'`): el supervisado no los ve en la biblioteca, las sesiones ni la evaluación. Con `audience` nulo, un juego es para todos. Se cargaron apagados (`V40`) y se encendieron cuando el front tuvo las dos mecánicas (`V41`, 29/12/2026).
 
 | Juego | Se desbloquea | `params` | `content` | `metrics` y `accuracy` |
 | --- | --- | --- | --- | --- |
