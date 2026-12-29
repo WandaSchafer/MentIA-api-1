@@ -225,3 +225,4 @@ Cualquier valor de la curva puede ir por tramos de niveles:
 
 El primer tramo empieza en el nivel 1. Un `value` constante puede ser número, texto o booleano; un `value` con `base` se calcula contando los niveles desde el primero del tramo.
 
+`SYMBOL_SEARCH` (Caza de símbolos, E2-26): `gridSize` o `gridCols`/`gridRows`, `targets` (por consigna), `phases`, `timeLimitMs` (de toda la partida, si `timed`), `timed`, `distractorKinds`, `similar`, `penaltyMs`, `switchPauseMs`. Contenido: `targets`, `symbols`, `lookalikes` y opcional `names`.
