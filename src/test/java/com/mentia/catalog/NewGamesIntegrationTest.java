@@ -40,7 +40,7 @@ class NewGamesIntegrationTest extends IntegrationTest {
         for (String code : NEW_GAMES) {
             Exercise exercise = exercises.findByCode(code).orElseThrow();
             assertThat(exercise.isActive()).as(code).isTrue();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise_variants WHERE exercise_id = ? AND active",
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM exercise_variants WHERE exercise_id = ? AND active AND audience IS NULL",
                     Integer.class, exercise.getId())).as(code).isEqualTo(3);
         }
     }
@@ -54,9 +54,10 @@ class NewGamesIntegrationTest extends IntegrationTest {
         assertThat(pairsHigh.params()).containsEntry("pairs", 12).containsEntry("flipMs", 500);
 
         var search = catalogService.level(exercises.findByCode("SYMBOL_SEARCH").orElseThrow().getId(), 7);
-        assertThat(search.params()).containsEntry("gridSize", 6).containsEntry("targets", 9)
-                .containsEntry("timeLimitMs", 17000);
-        assertThat(search.targetResponseMs()).isEqualTo(10200);
+        // Desde E2-26 es la Caza de símbolos: nivel 7 = tramo intermedio, grilla 5x5 y dos consignas.
+        assertThat(search.params()).containsEntry("gridSize", 5).containsEntry("targets", 4)
+                .containsEntry("phases", 2).containsEntry("timeLimitMs", 29000);
+        assertThat(search.targetResponseMs()).isEqualTo(10700);
 
         var match = catalogService.level(exercises.findByCode("SPEED_MATCH").orElseThrow().getId(), 1);
         assertThat(match.params()).containsEntry("trials", 20).containsEntry("stimulusMs", 2000);
@@ -90,8 +91,8 @@ class NewGamesIntegrationTest extends IntegrationTest {
         JsonNode item = search.get("items").get(0);
         assertThat(item.get("exerciseType").asText()).isEqualTo("SYMBOL_SEARCH");
         assertThat(item.at("/content/target").isTextual()).isTrue();
-        // Nivel 6: base 3 + 5 pasos.
-        assertThat(item.at("/params/targets").asInt()).isEqualTo(8);
+        // Nivel 6: primer nivel del tramo intermedio (E2-26).
+        assertThat(item.at("/params/targets").asInt()).isEqualTo(4);
 
         JsonNode pairs = api.json(create(user, "MEMORY_PAIRS").andExpect(status().isCreated()));
         assertThat(pairs.at("/items/0/content/symbols").size()).isGreaterThanOrEqualTo(12);
