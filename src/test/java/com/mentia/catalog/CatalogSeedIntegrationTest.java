@@ -89,7 +89,7 @@ class CatalogSeedIntegrationTest extends IntegrationTest {
         assertThat(exercises.findActiveWithInactiveCategory())
                 .extracting(Exercise::getType)
                 .containsExactlyInAnyOrder(ExerciseType.ODD_ONE_OUT, ExerciseType.STROOP,
-                        ExerciseType.SYMBOL_SEARCH);
+                        ExerciseType.SYMBOL_SEARCH, ExerciseType.TIME_STOP, ExerciseType.TAP_LIGHT);
     }
 
     @Test
