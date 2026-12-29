@@ -1899,9 +1899,10 @@ components:
     ExerciseType:
       type: string
       enum: [VISUAL_RECOGNITION, SPATIAL_GRID, ODD_ONE_OUT, STROOP, REVERSE_SEQUENCE, N_BACK, AUDITORY_SEQUENCE,
-             MEMORY_PAIRS, SYMBOL_SEARCH, SPEED_MATCH]
+             MEMORY_PAIRS, SYMBOL_SEARCH, SPEED_MATCH, TIME_STOP, TAP_LIGHT]
       description: |
-        MEMORY_PAIRS, SYMBOL_SEARCH y SPEED_MATCH se sumaron en E2-20; sus params, content y metrics estan en
+        MEMORY_PAIRS, SYMBOL_SEARCH y SPEED_MATCH se sumaron en E2-20; TIME_STOP y TAP_LIGHT, solo para el
+        usuario comun, en E2-25. Sus params, content y metrics estan en
         `docs/contenido.md`.
 
     Modality:

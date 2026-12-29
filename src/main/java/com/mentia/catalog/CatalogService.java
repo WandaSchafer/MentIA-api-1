@@ -65,6 +65,13 @@ public class CatalogService {
                 .toList();
     }
 
+    /** Ejercicios activos de una categoría que existen para un público (E2-25): los de todos y los propios. */
+    public List<ExerciseDefinition> activeExercises(String categoryCode, Audience audience) {
+        return activeExercises(categoryCode).stream()
+                .filter(e -> e.audience() == null || e.audience() == audience)
+                .toList();
+    }
+
     public List<VariantDefinition> activeVariants(UUID exerciseId) {
         return variantRepository.findByExerciseIdAndActiveTrueOrderByVariantKey(exerciseId).stream()
                 .map(VariantDefinition::from)

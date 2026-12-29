@@ -16,6 +16,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.mentia.auth.AuthService;
+import com.mentia.catalog.Audience;
 import com.mentia.catalog.CatalogService;
 import com.mentia.catalog.dto.CategoryRef;
 import com.mentia.catalog.dto.ExerciseDefinition;
@@ -48,10 +50,13 @@ public class UnlockService implements PlayableExercisesQuery {
     private final Clock clock;
     private final TrialSessionService trialSessions;
     private final ProfileService profileService;
+    private final AuthService authService;
 
     public UnlockService(UnlockRuleRepository rules, UserUnlockRepository unlocks,
             PerformanceService performanceService, CatalogService catalogService, EngineProperties engine,
-            Clock clock, TrialSessionService trialSessions, ProfileService profileService) {
+            Clock clock, TrialSessionService trialSessions, ProfileService profileService,
+            AuthService authService) {
+        this.authService = authService;
         this.profileService = profileService;
         this.trialSessions = trialSessions;
         this.rules = rules;
@@ -69,11 +74,13 @@ public class UnlockService implements PlayableExercisesQuery {
         Map<UUID, UnlockRule> byExercise = rulesByExercise();
         Map<UUID, Integer> levels = levels(userId);
         Map<UUID, UserUnlock> unlocked = sync(userId, byExercise, levels);
-        Set<UUID> playable = new HashSet<>(unlocked.keySet());
+        // Solo juegos de su público (E2-25): si la cuenta cambió de perfil, puede tener desbloqueado uno que ya no es suyo.
+        Audience audience = Audience.of(authService.isSupervised(userId));
+        Set<UUID> playable = new HashSet<>();
         for (CategoryRef category : catalogService.activeMvpCategories()) {
-            catalogService.activeExercises(category.code()).stream()
+            catalogService.activeExercises(category.code(), audience).stream()
                     .map(ExerciseDefinition::id)
-                    .filter(id -> !byExercise.containsKey(id))
+                    .filter(id -> !byExercise.containsKey(id) || unlocked.containsKey(id))
                     .forEach(playable::add);
         }
         return playable;
@@ -94,13 +101,14 @@ public class UnlockService implements PlayableExercisesQuery {
         Map<UUID, UnlockRule> byExercise = rulesByExercise();
         Map<UUID, Integer> levels = levels(userId);
         Map<UUID, UserUnlock> unlocked = sync(userId, byExercise, levels);
+        Audience audience = Audience.of(authService.isSupervised(userId));
         boolean hideColorGames = profileService.colorPreferences(userId).hideColorGames();
         Map<UUID, GameLevel> gameLevels = performanceService.gameLevels(userId);
         List<UnlocksResponse.Area> areas = new ArrayList<>();
         for (CategoryRef category : catalogService.activeMvpCategories()) {
             int areaLevel = levels.getOrDefault(category.id(), engine.levelMin());
             List<UnlocksResponse.Game> games = new ArrayList<>();
-            for (ExerciseDefinition exercise : catalogService.activeExercises(category.code())) {
+            for (ExerciseDefinition exercise : catalogService.activeExercises(category.code(), audience)) {
                 if (hideColorGames && exercise.colorDependent()) {
                     continue; // E2-13: no se muestra, ni bloqueado.
                 }
@@ -126,8 +134,9 @@ public class UnlockService implements PlayableExercisesQuery {
      */
     @Transactional
     public TrialSessionService.Started startTrial(UUID userId, String exerciseCode) {
+        Audience audience = Audience.of(authService.isSupervised(userId));
         ExerciseDefinition exercise = catalogService.activeMvpCategories().stream()
-                .flatMap(c -> catalogService.activeExercises(c.code()).stream())
+                .flatMap(c -> catalogService.activeExercises(c.code(), audience).stream())
                 .filter(e -> e.code().equals(exerciseCode))
                 .filter(e -> !(e.colorDependent() && profileService.colorPreferences(userId).hideColorGames()))
                 .findFirst()
@@ -152,9 +161,10 @@ public class UnlockService implements PlayableExercisesQuery {
         Map<UUID, UserUnlock> unlocked = unlocks.findByIdUserId(userId).stream()
                 .collect(Collectors.toMap(UserUnlock::getExerciseId, Function.identity()));
         Instant now = clock.instant();
+        Audience audience = Audience.of(authService.isSupervised(userId));
         for (CategoryRef category : catalogService.activeMvpCategories()) {
             int level = levels.getOrDefault(category.id(), engine.levelMin());
-            for (ExerciseDefinition exercise : catalogService.activeExercises(category.code())) {
+            for (ExerciseDefinition exercise : catalogService.activeExercises(category.code(), audience)) {
                 UnlockRule rule = byExercise.get(exercise.id());
                 if (rule == null || rule.getChoiceGroup() != null || unlocked.containsKey(exercise.id())
                         || level < rule.getMinLevel()) {

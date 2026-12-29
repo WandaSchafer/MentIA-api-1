@@ -97,7 +97,7 @@ public class AssessmentService {
     private List<PlannedItem> plannedItems(ColorPreferences colors, Audience audience) {
         List<PlannedItem> items = new ArrayList<>();
         for (CategoryRef category : catalogService.activeMvpCategories()) {
-            List<ExerciseDefinition> exercises = catalogService.activeExercises(category.code()).stream()
+            List<ExerciseDefinition> exercises = catalogService.activeExercises(category.code(), audience).stream()
                     .filter(e -> !(colors.hideColorGames() && e.colorDependent()))
                     .toList();
             for (int i = 0; i < assessment.exercisesPerCategory() && !exercises.isEmpty(); i++) {

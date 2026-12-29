@@ -61,7 +61,7 @@ class AttemptServiceTest {
     void setUp() {
         lenient().when(catalogService.exercise(any())).thenReturn(new ExerciseDefinition(TARGET.exerciseId(),
                 "STROOP", "Color y palabra", ExerciseType.STROOP, TARGET.categoryId(), "ATENCION", Modality.VISUAL,
-                "", true));
+                "", true, null));
         service = new AttemptService(repository, sessionService, Clock.fixed(NOW, ZoneOffset.UTC), catalogService,
                 new PartialScoreValidator(0.01));
     }
