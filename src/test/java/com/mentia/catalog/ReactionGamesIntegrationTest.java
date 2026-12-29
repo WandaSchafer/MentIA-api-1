@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.List;
 import java.util.UUID;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -39,16 +38,10 @@ class ReactionGamesIntegrationTest extends IntegrationTest {
     @Autowired
     ExerciseRepository exercises;
 
-    /** Los tests que necesitan los juegos los encienden: la base es compartida, así que quedan como estaban. */
-    @AfterEach
-    void apagar() {
-        jdbc.update("UPDATE exercises SET active = FALSE WHERE code IN ('TIME_STOP', 'TAP_LIGHT')");
-    }
-
     @Test
-    void entranApagadosConSusVariantes() {
+    void estanEncendidosConSusVariantes() {
         for (String code : GAMES) {
-            assertThat(exercises.findByCode(code).orElseThrow().isActive()).as(code).isFalse();
+            assertThat(exercises.findByCode(code).orElseThrow().isActive()).as(code).isTrue();
             assertThat(catalogService.activeVariants(id(code), Audience.GENERAL)).as(code).hasSize(3);
         }
     }
@@ -87,7 +80,6 @@ class ReactionGamesIntegrationTest extends IntegrationTest {
 
     @Test
     void elUsuarioComunLosJuegaCuandoSeDesbloquean() throws Exception {
-        activate();
         ApiClient.User user = api.skipAssessment(api.newUser());
         create(user, "TIME_STOP").andExpect(status().isConflict());
 
@@ -102,7 +94,6 @@ class ReactionGamesIntegrationTest extends IntegrationTest {
 
     @Test
     void elSupervisadoNoLosVeAunqueLosHayaDesbloqueadoAntes() throws Exception {
-        activate();
         ApiClient.User user = api.skipAssessment(api.newUser());
         jdbc.update("UPDATE performance_profiles SET level = 9 WHERE user_id = ?", user.id());
         assertThat(listed(user)).containsAll(GAMES);
@@ -123,16 +114,11 @@ class ReactionGamesIntegrationTest extends IntegrationTest {
 
     @Test
     void noEntranEnLaEvaluacionInicial() throws Exception {
-        activate();
         JsonNode assessment = api.json(api.perform(api.newUser(), post("/api/v1/assessment/start"))
                 .andExpect(status().isCreated()));
         for (JsonNode item : assessment.get("items")) {
             assertThat(GAMES).doesNotContain(item.get("exerciseCode").asText());
         }
-    }
-
-    private void activate() {
-        jdbc.update("UPDATE exercises SET active = TRUE WHERE code IN ('TIME_STOP', 'TAP_LIGHT')");
     }
 
     private ApiClient.User supervised(ApiClient.User user) throws Exception {
