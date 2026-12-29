@@ -42,7 +42,7 @@ class CatalogSeedIntegrationTest extends IntegrationTest {
     JdbcTemplate jdbc;
 
     private static final java.util.Set<String> NEW_GAMES = java.util.Set.of("MEMORY_PAIRS", "SYMBOL_SEARCH",
-            "SPEED_MATCH");
+            "SPEED_MATCH", "TIME_STOP", "TAP_LIGHT");
 
     @Test
     void siembraLasCategoriasConSuAlcance() {

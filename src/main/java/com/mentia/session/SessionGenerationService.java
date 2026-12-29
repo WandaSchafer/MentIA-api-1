@@ -123,8 +123,9 @@ public class SessionGenerationService {
      */
     @Transactional
     public Generated createForGame(UUID userId, Integer durationMinutes, String exerciseCode) {
+        Audience audience = Audience.of(authService.isSupervised(userId));
         ExerciseDefinition exercise = catalogService.activeMvpCategories().stream()
-                .flatMap(c -> catalogService.activeExercises(c.code()).stream())
+                .flatMap(c -> catalogService.activeExercises(c.code(), audience).stream())
                 .filter(e -> e.code().equals(exerciseCode))
                 .findFirst()
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, ErrorCode.GAME_NOT_FOUND,

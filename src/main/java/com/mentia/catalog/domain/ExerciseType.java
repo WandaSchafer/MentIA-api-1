@@ -14,5 +14,7 @@ public enum ExerciseType {
     AUDITORY_SEQUENCE,
     MEMORY_PAIRS,
     SYMBOL_SEARCH,
-    SPEED_MATCH
+    SPEED_MATCH,
+    TIME_STOP,
+    TAP_LIGHT
 }

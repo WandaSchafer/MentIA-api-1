@@ -200,6 +200,17 @@ Acordados con el front el 15/12/2026. Se desbloquean en el nivel 6 de su área y
 | `SYMBOL_SEARCH` (Buscar el símbolo) | Atención | `gridSize` (4, +1 cada 3, máx. 8), `targets` (3, +1, máx. 15), `timeLimitMs` (20000, −500, mín. 8000). Tiempo objetivo 12000 ms, −300, mín. 5000 | `target` (el objetivo) y `symbols` (solo distractores) | `{hits, misses, falseAlarms}`; `accuracy = max(0, (hits − falseAlarms) / targets)` |
 | `SPEED_MATCH` (¿Igual al anterior?) | Memoria de trabajo | `trials` (20, +1, máx. 40; solo los comparables, el front muestra `trials + 1`), `stimulusMs` (2000, −75, mín. 700), `matchRatio` 0.4. Tiempo objetivo 1300 ms, −40, mín. 600 | `symbols`, 4 a 6 | `{hits, misses, falseAlarms, correctRejections}`; `accuracy = (hits + correctRejections) / trials` |
 
+## Juegos de reacción (E2-25)
+
+Los dos son de Atención y solo para el usuario común (`exercises.audience = 'GENERAL'`): el supervisado no los ve en la biblioteca, las sesiones ni la evaluación. Con `audience` nulo, un juego es para todos. Se cargan apagados (`V40`) y se encienden cuando el front tiene las dos mecánicas.
+
+| Juego | Se desbloquea | `params` | `content` | `metrics` y `accuracy` |
+| --- | --- | --- | --- | --- |
+| `TIME_STOP` (Frená justo) | Nivel 4 | `attempts` (5), `hideClock` (desde el nivel 6), `visibleSeconds` (3; 2 desde el 13: cuánto se ve el reloj si se tapa), `varied` (desde el 13: el objetivo cambia en cada intento), `toleranceSeconds` (error con el que un intento ya no suma) | `targetSeconds` (7) y `variedTargets` | `{attempts, perfect, meanErrorMs}`; cada intento suma `max(0, 1 − error / toleranceSeconds)`, con 0,05 s de gracia, y `accuracy` es el promedio |
+| `TAP_LIGHT` (Tocá la luz) | Nivel 2 | `gridSize` (3; 4 desde el 13), `lights` (20, +1 cada 2, máx. 30), `litMs` (1200 → 900, 880 → 700, 700 → 500), `gapMs` (450, −10, mín. 300; el front lo varía al azar), `doubleRatio` (desde el 13: proporción de veces que se encienden dos). Tiempo objetivo 750 → 420 ms | `symbol` | `{hits, misses, falseAlarms}`; `accuracy = max(0, (hits − falseAlarms) / (hits + misses))` |
+
+Los tiempos de `TIME_STOP` van en segundos y no en `Ms` a propósito: el ritmo (E2-05) escala lo que termina en `Ms`, y los 7 segundos tienen que ser 7 para todos.
+
 ## Escala por público y tramos (E2-23, E2-24)
 
 Un juego puede tener dos curvas en `exercise_level_curves`: `GENERAL` (todos) y `SUPERVISED` (solo el supervisado). Sin curva `SUPERVISED`, el supervisado usa la general. Las variantes con `audience` son propias de ese público: si un juego las tiene, ese público juega solo con esas; si no, con las que tienen `audience` nulo.

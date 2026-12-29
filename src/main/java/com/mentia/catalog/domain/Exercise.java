@@ -49,6 +49,9 @@ public class Exercise {
     @Column(name = "color_dependent", nullable = false)
     private boolean colorDependent;
 
+    @Column(name = "audience")
+    private String audience;
+
     protected Exercise() {
     }
 
@@ -91,5 +94,10 @@ public class Exercise {
     /** Si el juego depende de distinguir colores (E2-13). */
     public boolean isColorDependent() {
         return colorDependent;
+    }
+
+    /** Público del juego (E2-25), o null si es para todos. */
+    public String getAudience() {
+        return audience;
     }
 }
